@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"sync"
-	"time"
 
 	"golang.org/x/sync/errgroup"
 
@@ -25,8 +24,6 @@ import (
 	"github.com/schollz/progressbar/v3"
 )
 
-var ErrTimeout = errors.New("response timed out")
-
 // fetchTemplate obtains the decryption template for adamId/uri from lite-server
 // and parses the 40020-style JSON body with the pure-Go Temari port.
 func fetchTemplate(baseURL, adam, uri string) (*temari.Template, error) {
@@ -36,28 +33,6 @@ func fetchTemplate(baseURL, adam, uri string) (*temari.Template, error) {
 	}
 	return temari.FromJSON(body)
 }
-
-// streamBody resets an idle timer on every read; when no bytes arrive within
-// timeout the request context is cancelled (download stall detection).
-type streamBody struct {
-	timeout   time.Duration
-	timer     *time.Timer
-	threshold int
-	body      io.Reader
-}
-
-func (b *streamBody) Read(p []byte) (int, error) {
-	n, err := b.body.Read(p)
-	if err != nil {
-		return n, err
-	}
-	if n >= b.threshold {
-		b.timer.Reset(b.timeout)
-	}
-	return n, err
-}
-
-const downloadIdleTimeout = 30 * time.Second
 
 type decryptJob struct {
 	Seq       int              // fragment sequence number, used for ordering
@@ -123,19 +98,9 @@ func Run(adamId string, playlistUrl string, outfile string, Config config.Config
 	if err != nil {
 		return err
 	}
-	defer do.Body.Close()
-	totalLen := do.ContentLength
-
-	timer := time.AfterFunc(downloadIdleTimeout, func() { cancel(ErrTimeout) })
-	body := &streamBody{
-		timeout:   downloadIdleTimeout,
-		timer:     timer,
-		threshold: 1,
-		body:      do.Body,
-	}
-
-	err = downloadAndDecryptFile(Config.General.LiteServer, body, outfile, adamId, segments, totalLen, Config)
-	timer.Stop()
+	body := newStreamBody(download.Client, req, do, cancel)
+	defer body.close()
+	err = downloadAndDecryptFile(Config.General.LiteServer, body, outfile, adamId, segments, do.ContentLength, Config)
 	if err != nil {
 		return err
 	}
