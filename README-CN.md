@@ -1,3 +1,6 @@
+# 推荐使用[Hiro](https://github.com/SyngUp/Hiro), 无需wrapper即可下载音乐。
+> **Hiro 是一款纯 Python 实现的命令行工具，用于通过 Apple Music 订阅账号，将单曲、专辑、歌单、音乐视频及直播电台保存为本地可播放的音频或视频文件。**
+
 # Apple Music ALAC / 杜比全景声下载器
 
 [English](./README.md) | [简体中文](./README-CN.md) | [云服务器 / 代理配置](./PROXY-SETUP.md)

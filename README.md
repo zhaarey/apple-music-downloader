@@ -1,3 +1,6 @@
+# Recommend using [Hiro](https://github.com/SyngUp/Hiro), which allows you to download music without a wrapper.
+> **Hiro is a pure-Python command-line tool that saves songs, albums, playlists, music videos, and live radio stations as locally playable audio or video files using an Apple Music subscription account.**
+
 # Apple Music ALAC / Dolby Atmos Downloader
 
 [English](./README.md) | [简体中文](./README-CN.md) | [Cloud Server / Proxy Setup](./PROXY-SETUP.md)
